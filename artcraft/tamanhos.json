@@ -1,0 +1,14 @@
+{
+ "deckcraft": {
+  "wasm": "deckcraft-web-f863e8c546b80fd1_bg.wasm",
+  "bytes": 33159566
+ },
+ "gridcraft": {
+  "wasm": "gridcraft-web-fdc723373f2aa0d8_bg.wasm",
+  "bytes": 26298748
+ },
+ "wordcraft": {
+  "wasm": "wordcraft-web-bc9cdbc0b42827ee_bg.wasm",
+  "bytes": 60994261
+ }
+}
