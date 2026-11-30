@@ -41,11 +41,16 @@ var worker_default = {
     }
     if (url.pathname.startsWith("/net/github/")) return github(req, url);
     const res = await env.ASSETS.fetch(req);
-    if (res.status !== 404 || req.method !== "GET") return res;
+    if (res.status !== 404 || (req.method !== "GET" && req.method !== "HEAD")) return res;
     const pagina = /(\/|\.html)$/.test(url.pathname);
     const destinoUrl = EXTERNOS[url.pathname] ? EXTERNOS[url.pathname] + url.search : ORIGEM + url.pathname + url.search;
+    // Range and HEAD reach the origin (GitHub Pages answers 206): InkShell's unkernel reads its disk image in pieces
+    const range = req.headers.get("Range");
     const up = await fetch(destinoUrl, {
-      cf: {
+      method: req.method,
+      headers: range ? { Range: range } : {},
+      // cacheEverything answers a Range request with the whole cached file (200), so a Range request skips it
+      cf: range ? {} : {
         cacheTtlByStatus: { "200-299": pagina ? 60 : 3600, "404": 0, "500-599": 0 },
         cacheEverything: true
       }
