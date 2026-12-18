@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icones-app/gravador-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/icones-app/gravador-180.png?v=1">
+<meta name="apple-mobile-web-app-title" content="Recorder">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/inkdoshub-icone-32.png?v=8">
-<link rel="icon" type="image/png" sizes="192x192" href="../../assets/inkdoshub-icone-192.png?v=8">
-<link rel="apple-touch-icon" sizes="180x180" href="../../assets/inkdoshub-icone-180.png?v=8">
 <title>Recorder · InkDOS Hub</title>
 <script src="../../assets/tema.js?v=1"></script>
-<script src="/visualizadores/viewers/download-fallback.js?v=2"></script>
+<script src="/visualizadores/viewers/download-fallback.js?v=3"></script>
 <script src="../../assets/idioma.js?v=1"></script>
 <script src="../../assets/gerenciador-app.js?v=96"></script>
 <link rel="stylesheet" href="../../assets/barra.css?v=5">
@@ -128,6 +130,8 @@ html.md-sem-audios #cartao-audios{display:none!important}
         <p class="tr-dica">Runs on this device; nothing is uploaded. While a big job runs, keep this page in front. If the device runs out of memory, Safari may close the tab: open it again and try a smaller file.</p>
         <div class="nivel"><span id="tr-nivel"></span></div>
         <p id="tr-estado" data-idioma-nao></p>
+        <div id="tr-pendente" hidden><p id="tr-pendente-texto" data-idioma-nao></p>
+          <div class="tr-opcoes"><button class="ink-btn" id="tr-descartar">Discard</button><button class="ink-btn" id="tr-continuar" style="background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600">Continue</button></div></div>
         <textarea id="tr-texto" readonly hidden data-idioma-nao></textarea>
         <div class="tr-opcoes" id="tr-acoes" hidden>
           <button class="ink-btn" id="tr-copiar">Copy</button>
@@ -169,13 +173,14 @@ html.md-sem-audios #cartao-audios{display:none!important}
     </section>
   </div>
 </main>
-<script src="../../assets/midia.js?v=5"></script>
+<script src="../../assets/midia.js?v=6"></script>
 <script src="../../assets/icones.js?v=2"></script>
 <input id="arquivo-tela" type="file" accept="video/*,.mp4,.mov,.m4v" hidden>
 <script src="extrair-m4a.js?v=1"></script>
 <input id="tr-arquivo" type="file" accept="audio/*,video/*" hidden>
-<script src="../video/cortar/ffmpeg-tarefa.js?v=4"></script>
+<script src="../video/cortar/ffmpeg-tarefa.js?v=5"></script>
 <script src="gravar.js?v=14"></script>
-<script src="transcrever.js?v=12"></script>
+<script src="../../assets/trabalhos.js?v=4"></script>
+<script src="transcrever.js?v=14"></script>
 </body>
 </html>
