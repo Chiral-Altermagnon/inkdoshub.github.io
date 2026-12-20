@@ -23,7 +23,11 @@
   var btn = document.getElementById("btn-offline");
   // inkHubNativo was the Windows app (closed 2026-12-14); on the web it is always undefined.
   var N = window.inkHubNativo || null;
-  if (!btn || (!N && (!("caches" in window) || !("serviceWorker" in navigator)))) { if (btn) btn.closest(".menu-offline").hidden = true; return; }
+  // XEOS-OFFLINE: with no service worker (XeOS: WebKit inside an app) the browser's own disk cache is the offline copy. Every file of
+  // the site is sent with stale-while-revalidate (_headers), so a page seen once opens with no internet; Offline / Update here
+  // fetch each stored file at its real address so the apps never opened are on the disk too (nothing kept twice in Cache Storage).
+  var DISCO = !N && !("serviceWorker" in navigator);
+  if (!btn || (!N && !("caches" in window))) { if (btn) btn.closest(".menu-offline").hidden = true; return; }
   var info = btn.querySelector("small");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw-portal.js", { scope: "./" }).catch(function () {});
 
@@ -47,7 +51,7 @@
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""); }
   function baixarConferido(a) {
     function tarefa() {
-      return fetch(chave(a[0]) + "?inkoff=" + a[2], { cache: "reload" }).then(function (r) {
+      return fetch(DISCO ? chave(a[0]) : chave(a[0]) + "?inkoff=" + a[2], { cache: "reload" }).then(function (r) {
         if (!r.ok) throw new Error(a[0]);
         var tipo = r.headers.get("Content-Type");
         return r.arrayBuffer().then(function (buf) {
@@ -86,6 +90,7 @@
         var a = fila[i++];
         // "?inkoff=" + file number: a new address for each version, so the GitHub CDN does not serve the old one
         return baixarConferido(a).then(function (r) {
+          if (DISCO) return; // the browser's disk cache now holds it (XEOS-OFFLINE)
           return c.put(chave(a[0]), r);
         }).then(function () {
           if (parou) return;
@@ -243,7 +248,7 @@
       estado().then(function (m) {
         var quer = guardados(m); quer.__base = 1;
         return sincronizar(quer, function (p) { atualizar.textContent = t("Update") + " " + p + "%"; });
-      }).then(appTambem).then(function (r) { atualizar.textContent = t("Update"); if (r === "pronto") { dizer(t("Installing the new app… it reopens by itself."), "ok"); return; } dizer(t("Up to date") + " ✓", "ok"); marcarBotao(); if (aviso) { aviso.remove(); aviso = null; } desenhar(); },
+      }).then(appTambem).then(function (r) { atualizar.textContent = t("Update"); if (r === "pronto") { dizer(t("Installing the new app… it reopens by itself."), "ok"); return; } dizer(t("Up to date") + " ✓", "ok"); marcarBotao(); ponto(false); if (aviso) { aviso.remove(); aviso = null; } desenhar(); },
         function () { atualizar.textContent = t("Update"); dizer(t("Failed, try again"), "erro"); }).then(function () { atualizar.disabled = false; contar(); });
     };
     desenhar(); contar();
@@ -284,11 +289,22 @@
     });
     document.body.appendChild(aviso);
   }).observe(document.body, { childList: true });
+  // UPD-DOT (like the terminal): a red dot on the menu and on Offline while a new version waits; nothing downloads until Update.
+  // Checked when the home screen opens and again when it comes back to the screen (phones keep tabs open for days), at most every 10 min.
+  function ponto(sim) {
+    [document.querySelector("#menu-inicio > summary"), btn].forEach(function (e) { if (e) e.classList.toggle("has-upd", !!sim); });
+  }
+  var ultimo = 0;
+  function conferir() {
+    if (navigator.onLine === false || Date.now() - ultimo < 600000) return;
+    ultimo = Date.now();
   estado().then(function (m) {
     btn.setAttribute("aria-pressed", m ? "true" : "false");
     if (!m) return;
     site().then(function (n) {
-      if (n.versao === m.versao || !mudou(m, n) || document.querySelector(".aviso-atualizar")) return;
+      if (n.versao === m.versao || !mudou(m, n)) return;
+      ponto(true);
+      if (document.querySelector(".aviso-atualizar")) return;
       info.textContent = t("Update available");
       aviso = el("button", "aviso-atualizar", N ? t("Update") : t("Update available") + " · " + t("Update")); aviso.type = "button";
       aviso.addEventListener("click", function () {
@@ -300,6 +316,9 @@
       document.body.appendChild(aviso);
     }).catch(function () {});
   });
+  }
+  conferir();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") conferir(); });
 
   /* ---------- after using a heavy app that is not stored: offer to store it ---------- */
   var RECUSOU = "inkdoshub-offline-recusou";
