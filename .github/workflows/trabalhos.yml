@@ -6,7 +6,7 @@ name: JOBS-JOURNAL work survives a closed tab (real sizes)
 on:
   pull_request:
     paths: ['.github/workflows/trabalhos.yml', 'tools/testes/trabalhos/**', 'assets/trabalhos.js', 'assets/disco-worker.js',
-            'apps/video/cortar/**', 'apps/zip/**', 'apps/gravador/transcrever.js', 'apps/inktools/app.js', 'apps/foto/editor.js']
+            'apps/video/cortar/**', 'apps/zip/**', 'apps/gravador/transcrever.js', 'apps/inktools/**', 'apps/foto/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,9 @@ jobs:
           node-version: 24
       - name: Playwright 1.65.1
         timeout-minutes: 12
-        run: timeout 600 sh -c 'npm i -s --no-save --no-package-lock playwright@1.65.1 && npx playwright install --with-deps ${{ matrix.browser }}'
+        uses: ./.github/actions/playwright
+        with:
+          browsers: ${{ matrix.browser }}
       - name: Media
         env:
           BIG: ${{ matrix.browser == 'chromium' && '1' || '0' }}
